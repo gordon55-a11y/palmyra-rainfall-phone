@@ -1,5 +1,3 @@
-/** One day at a time. A newer savedAt wins. Readings are not added. */
-
 export function round1(value) {
   return Math.floor(Number(value) * 10 + 0.5) / 10;
 }
@@ -49,7 +47,6 @@ export function withDays(days, updatedAt) {
   return log;
 }
 
-/** Blank is not a reading. Zero is a dry day. */
 export function readingFromText(raw, { dry = false } = {}) {
   if (dry) return { ok: true, mm: 0 };
   if (raw == null) return { ok: false, error: "That reading is blank. Type the millimetres, or tap Save as dry." };
@@ -65,7 +62,6 @@ export function readingFromText(raw, { dry = false } = {}) {
   return { ok: true, mm };
 }
 
-/** Dry days stay in the file. The month list shows rain only. */
 export function rainDaysInMonth(days, monthKey) {
   return Object.keys(days || {})
     .filter((iso) => iso.startsWith(`${monthKey}-`) && Number(days[iso]?.mm) > 0)
