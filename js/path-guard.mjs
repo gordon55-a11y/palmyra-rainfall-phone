@@ -1,7 +1,7 @@
-/** The only OneDrive places this phone may touch. */
 export const RAIN_LOG = "/Farming Apps/Palmyra Rainfall/rain-log.json";
 export const RAIN_BOOK = "/Farming Apps/Palmyra Rainfall/rainfall-book.json";
 export const BACKUP_DIR = "/Farming Apps/Palmyra Rainfall/backups";
+export const BACKUP_NAME_RE = /^rain-log-[A-Za-z0-9.+-]+\.json$/;
 
 const GRAPH_ROOT = "https://graph.microsoft.com/v1.0/me/drive/root:";
 
@@ -49,12 +49,19 @@ export function assertRainPath(input, kind) {
   if (kind === "backup-list" && lower === BACKUP_DIR.toLowerCase()) return BACKUP_DIR;
   if (kind === "backup" && lower.startsWith(`${BACKUP_DIR.toLowerCase()}/`)) {
     const name = path.slice(BACKUP_DIR.length + 1);
-    if (name.includes("/") || !/^rain-log-[A-Za-z0-9.+-]+\.json$/.test(name)) {
+    if (name.includes("/") || !BACKUP_NAME_RE.test(name)) {
       throw new PathRefused();
     }
     return `${BACKUP_DIR}/${name}`;
   }
   throw new PathRefused();
+}
+
+export function backupNameForTimestamp(iso) {
+  const stamp = String(iso || "").replace(/:/g, "").replace(/-/g, "");
+  const name = `rain-log-${stamp}.json`;
+  assertRainPath(`${BACKUP_DIR}/${name}`, "backup");
+  return name;
 }
 
 function encodePath(path) {
@@ -76,7 +83,7 @@ export function childrenUrl() {
 export function assertGraphUrl(url) {
   const text = String(url);
   let decoded = text;
-  try { decoded = decodeURIComponent(text); } catch { /* keep */ }
+  try { decoded = decodeURIComponent(text); } catch {}
   if (!decoded.startsWith("https://graph.microsoft.com/v1.0/me/drive/root:")) {
     throw new PathRefused("Unexpected address.");
   }
