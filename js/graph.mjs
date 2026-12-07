@@ -1,5 +1,6 @@
 import {
   BACKUP_DIR,
+  BACKUP_NAME_RE,
   RAIN_BOOK,
   RAIN_LOG,
   PathRefused,
@@ -25,16 +26,6 @@ export class SignInNeededError extends Error {
   }
 }
 
-export function backupName(stamp) {
-  const name = `rain-log-${stamp}.json`;
-  assertRainPath(`${BACKUP_DIR}/${name}`, "backup");
-  return name;
-}
-
-/**
- * Microsoft Graph for the Palmyra rain file, its backups, and the rainfall book.
- * Every address is checked before fetch.
- */
 export function createGraphDrive({ fetch: fetchImpl, getToken }) {
   const fetchFn = fetchImpl;
 
@@ -114,7 +105,7 @@ export function createGraphDrive({ fetch: fetchImpl, getToken }) {
       const payload = await response.json();
       return (payload.value || [])
         .map((item) => item.name)
-        .filter((name) => /^rain-log-[A-Za-z0-9.+-]+\.json$/.test(name));
+        .filter((name) => BACKUP_NAME_RE.test(name));
     },
     async deleteBackup(name) {
       const path = assertRainPath(`${BACKUP_DIR}/${name}`, "backup");
