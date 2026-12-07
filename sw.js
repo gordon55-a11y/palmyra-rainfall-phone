@@ -1,10 +1,10 @@
-/* Caches the phone page only. The rain file is never cached here. */
-const CACHE = "palmyra-rain-pwa-v4";
+const CACHE_VERSION = 4;
+const CACHE = `palmyra-rain-pwa-v${CACHE_VERSION}`;
 const SHELL = [
   "./index.html",
   "./manifest.webmanifest",
-  "./css/app.css?v=4",
-  "./js/app.mjs?v=4",
+  `./css/app.css?v=${CACHE_VERSION}`,
+  `./js/app.mjs?v=${CACHE_VERSION}`,
   "./js/auth.mjs",
   "./js/config.mjs",
   "./js/graph.mjs",
@@ -59,10 +59,6 @@ self.addEventListener("fetch", (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      // GitHub Pages sends max-age=600. A plain fetch uses that copy, so a new
-      // page can load with yesterday's script. no-cache rechecks before use.
-      // A navigation Request cannot take a new cache mode, so this builds a
-      // fresh request from the address.
       const fresh = await fetch(new Request(event.request.url, {
         cache: "no-cache",
         credentials: "same-origin",
