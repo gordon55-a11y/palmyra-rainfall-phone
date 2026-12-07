@@ -31,14 +31,6 @@ function renewalFailed(error) {
   return /interaction_required|consent_required|login_required|no_tokens_found|InteractionRequired/i.test(code);
 }
 
-/**
- * Same sign-in as the cattle phone.
- * The account and the refresh token live in localStorage, which is how one
- * sign-in stays on this phone. acquireTokenSilent renews with that refresh
- * token. This does not use the hidden frame (ssoSilent): iOS blocks it.
- * Safari and the home-screen icon keep separate storage. Sign in once inside
- * the icon and that sign-in stays with the icon.
- */
 export async function createAuth({ msal, online, redirect } = {}) {
   const lib = msal || await loadMsal();
   const app = new lib.PublicClientApplication({
