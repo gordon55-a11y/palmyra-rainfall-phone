@@ -1,5 +1,6 @@
 import { canonicalDays, emptyLog, mergeDays, readingFromText, round1, withDays } from "./merge.mjs";
 import { pastRain } from "./past.mjs";
+import { BACKUP_NAME_RE, backupNameForTimestamp } from "./path-guard.mjs";
 
 function pendingDays(pending) {
   const days = {};
@@ -13,10 +14,6 @@ function pendingDays(pending) {
     };
   }
   return days;
-}
-
-function stampName(iso) {
-  return `rain-log-${iso.replace(/:/g, "").replace(/-/g, "")}.json`;
 }
 
 export function createSync({
@@ -80,10 +77,10 @@ export function createSync({
     } catch {
       return;
     }
-    const sorted = (names || []).filter((name) => /^rain-log-/.test(name)).sort();
+    const sorted = (names || []).filter((name) => BACKUP_NAME_RE.test(name)).sort();
     const extra = sorted.slice(0, Math.max(0, sorted.length - 30));
     for (const name of extra) {
-      try { await drive.deleteBackup(name); } catch { /* leave the spare copy */ }
+      try { await drive.deleteBackup(name); } catch {}
     }
   }
 
@@ -122,7 +119,7 @@ export function createSync({
         await persist();
         return view();
       }
-      const backup = await drive.putBackup(stampName(now()), got.raw || `${JSON.stringify(got.body, null, 2)}\n`);
+      const backup = await drive.putBackup(backupNameForTimestamp(now()), got.raw || `${JSON.stringify(got.body, null, 2)}\n`);
       if (!backup.ok) {
         state.warning = "Could not make a backup, so nothing was saved.";
         await persist();
