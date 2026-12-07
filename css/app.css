@@ -84,7 +84,6 @@ input[type="date"] {
   text-align: left;
 }
 
-/* iPhone Safari draws a date box wider than the screen unless these are set. */
 input[type="date"] {
   display: block;
   box-sizing: border-box;
